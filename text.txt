@@ -1,0 +1,7 @@
+biomedical-virtual-lab/
+│
+├── ecg_simulator.py
+├── requirements.txt
+├── README.md
+└── notebooks/
+    └── demo.ipynb

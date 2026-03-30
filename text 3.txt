@@ -1,0 +1,9 @@
+# ECG Virtual Lab
+
+This project simulates ECG signals and performs basic analysis like:
+- Noise filtering
+- Peak detection
+- Heart rate calculation
+
+## Run
+python ecg_simulator.py

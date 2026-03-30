@@ -1,0 +1,52 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.signal import butter, filtfilt, find_peaks
+
+# --- Step 1: Generate Synthetic ECG Signal ---
+def generate_ecg(duration=10, fs=250):
+    t = np.linspace(0, duration, duration * fs)
+    ecg = 1.2 * np.sin(2 * np.pi * 1.2 * t)  # Base heart rhythm
+    ecg += 0.25 * np.sin(2 * np.pi * 3 * t)  # Harmonics
+    ecg += 0.1 * np.random.randn(len(t))     # Noise
+    return t, ecg
+
+# --- Step 2: Apply Low-pass Filter ---
+def lowpass_filter(signal, fs, cutoff=30):
+    nyquist = 0.5 * fs
+    normal_cutoff = cutoff / nyquist
+    b, a = butter(4, normal_cutoff, btype='low')
+    filtered = filtfilt(b, a, signal)
+    return filtered
+
+# --- Step 3: Detect Peaks (Heartbeats) ---
+def detect_peaks(signal, fs):
+    peaks, _ = find_peaks(signal, distance=fs*0.6)
+    return peaks
+
+# --- Step 4: Calculate Heart Rate ---
+def calculate_hr(peaks, duration):
+    beats = len(peaks)
+    hr = (beats / duration) * 60
+    return hr
+
+# --- Run Simulation ---
+fs = 250
+duration = 10
+
+t, ecg = generate_ecg(duration, fs)
+filtered_ecg = lowpass_filter(ecg, fs)
+peaks = detect_peaks(filtered_ecg, fs)
+hr = calculate_hr(peaks, duration)
+
+print(f"Estimated Heart Rate: {hr:.2f} BPM")
+
+# --- Plot ---
+plt.figure(figsize=(12,6))
+plt.plot(t, filtered_ecg, label="Filtered ECG")
+plt.plot(t[peaks], filtered_ecg[peaks], 'ro', label="Detected Peaks")
+plt.title("ECG Signal Virtual Lab")
+plt.xlabel("Time (s)")
+plt.ylabel("Amplitude")
+plt.legend()
+plt.grid()
+plt.show()
